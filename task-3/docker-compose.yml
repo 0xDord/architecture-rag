@@ -1,0 +1,10 @@
+version: '3.8'
+services:
+  rag-indexer:
+    build: .
+    container_name: rag-indexer
+    working_dir: /app/task-3
+    volumes:
+      - ../task-2/knowledge_base:/app/task-2/knowledge_base:ro
+      - ./artifacts:/app/task-3/artifacts
+    command: ["python", "build_index.py"]
