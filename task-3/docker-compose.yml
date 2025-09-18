@@ -4,7 +4,23 @@ services:
     build: .
     container_name: rag-indexer
     working_dir: /app/task-3
+    environment:
+      - E5_MODEL=intfloat/multilingual-e5-base
     volumes:
       - ../task-2/knowledge_base:/app/task-2/knowledge_base:ro
       - ./artifacts:/app/task-3/artifacts
     command: ["python", "build_index.py"]
+  rag-bot:
+    build: .
+    container_name: rag-bot
+    working_dir: /app/task-3
+    environment:
+      - E5_MODEL=intfloat/multilingual-e5-base
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=gpt-4o-mini
+      - OPENAI_TIMEOUT=60
+    volumes:
+      - ./artifacts:/app/task-3/artifacts:ro
+    command: ["python", "rag_bot.py"]
+    ports:
+      - "8000:8000"

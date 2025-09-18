@@ -25,9 +25,13 @@ class Chunk:
 
 
 class E5Embedder:
+    """Wrapper around intfloat/multilingual-e5-base with instruction prefixes and L2 norm."""
+
     def __init__(self, model_name: str = "intfloat/multilingual-e5-base", device: str | None = None) -> None:
-        self.model_name = model_name
-        self.model = SentenceTransformer(model_name, device=device)
+        env_model = os.environ.get("E5_MODEL")
+        selected = env_model or model_name
+        self.model_name = selected
+        self.model = SentenceTransformer(selected, device=device)
 
     @staticmethod
     def _normalize(vectors: np.ndarray) -> np.ndarray:
@@ -138,7 +142,7 @@ def load_faiss(path: str) -> faiss.Index:
     return faiss.read_index(path)
 
 
-def timing(fn):  # pragma: no cover
+def timing(fn):
     def wrapper(*args, **kwargs):
         t0 = time.time()
         result = fn(*args, **kwargs)
